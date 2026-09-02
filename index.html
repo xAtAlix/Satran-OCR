@@ -1027,7 +1027,7 @@ border-radius:22px 22px 16px 16px
     <span class="logo-txt"><b>Satranç OCR</b><span>Notasyon Analizi</span></span>
   </div>
   <div class="header-actions">
-    <button type="button" class="hdr-btn puter-btn off" id="puterBtn" onclick="openPuterInfo()">
+    <button type="button" class="hdr-btn puter-btn off" id="puterBtn" style="display:none;" onclick="openPuterInfo()">
       <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></svg>
       <span class="hdr-lbl">Puter</span>
     </button>
@@ -1185,6 +1185,17 @@ border-radius:22px 22px 16px 16px
             <button type="button" onclick="goPly(boardPly+1)" title="İleri">▶</button>
             <button type="button" onclick="goPly(currentMoves.length)" title="Sona">⏭</button>
           </div>
+
+<div id="suggestPopup" class="suggest-popup" style="display:none; margin-top: 12px; background: rgba(242, 85, 90, 0.08); border: 1px dashed rgba(242, 85, 90, 0.4); padding: 12px; border-radius: 12px;">
+  <div class="suggest-title" style="display: flex; align-items: center; gap: 8px; color: var(--error); font-weight: 700; margin-bottom: 8px;">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    Geçersiz Hamle! Olası alternatifler:
+  </div>
+  <div class="suggest-grid" id="suggestList"></div>
+  <button type="button" class="btn-sm" onclick="closeSuggestPopup()" style="width:100%; margin-top: 8px; border: 1px solid var(--error); color: var(--error);">Kapat</button>
+</div>
           <div class="board-status" id="boardStatus">Tahtada taş sürükleyerek hamle düzeltebilirsiniz.</div>
           <div class="piece-credit">Taş seti: <a href="https://github.com/oakmac/chessboardjs" target="_blank" rel="noopener noreferrer">chessboard.js / Wikipedia</a></div>
         </div>
@@ -1197,14 +1208,18 @@ border-radius:22px 22px 16px 16px
           <span style="color:var(--accent)">O-O / O-O-O = Rok</span>
         </div>
 
-        <div class="moves-table-container">
+        <details class="match-info-toggle" open style="margin-top: 14px;">
+    <summary style="background: var(--bg-card); padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
+      <span style="display:flex; align-items:center; gap: 8px;">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;"><path d="M4 10h16M4 14h16M4 6h16M4 18h16"/></svg>
+        Hamle Listesi
+      </span>
+    </summary>
+    <div class="moves-table-container" style="border-top-left-radius: 0; border-top-right-radius: 0; border-top: none;">
           <div class="moves-list" id="movesTableBody"></div>
-          <div id="suggestPopup" class="suggest-popup">
-            <div class="suggest-title">💡 Bu pozisyonda olası hamleler:</div>
-            <div class="suggest-grid" id="suggestList"></div>
-            <button type="button" class="btn-sm" onclick="closeSuggestPopup()" style="width:100%;margin-top:6px">Kapat</button>
-          </div>
+          
         </div>
+  </details>
 
         <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="btn btn-secondary" onclick="addMove()">
@@ -1231,6 +1246,8 @@ border-radius:22px 22px 16px 16px
             
             <div class="form-group" style="grid-column: span 1"><label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Turnuva</label><input type="text" id="metaEvent" placeholder="Turnuva"></div>
             <div class="form-group" style="grid-column: span 1"><label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Tarih</label><input type="date" id="metaDate"></div>
+  <div class="form-group" style="grid-column: span 1"><label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m12 8 4 4-4 4"/></svg> Tur</label><input type="number" id="metaRound" placeholder="1"></div>
+  <div class="form-group" style="grid-column: span 1"><label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg> Masa No</label><input type="number" id="metaBoard" placeholder="1"></div>
             
             <div class="form-group" style="grid-column: span 2"><label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Sonuç</label>
               <select id="metaResult">
@@ -1284,7 +1301,7 @@ border-radius:22px 22px 16px 16px
     </div>
     <div class="pgn-output" id="pgnOutput"></div>
     <div class="output-actions">
-      <button type="button" class="btn btn-primary" style="display:none;" onclick="copyPGNasImage()">
+      <button type="button" class="btn btn-primary" onclick="copyPGNasImage()">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15.5-4.4-4.4L6 21.5"/></svg>
         PNG Olarak Kopyala
       </button>
@@ -1332,7 +1349,7 @@ border-radius:22px 22px 16px 16px
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           Düzenle
         </button>
-        <button type="button" class="btn btn-secondary" style="display:none;" onclick="copyCurrentHistoryPNG()">
+        <button type="button" class="btn btn-secondary" onclick="copyCurrentHistoryPNG()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15.5-4.4-4.4L6 21.5"/></svg>
           PNG Kopyala
         </button>
@@ -1590,6 +1607,7 @@ border-radius:22px 22px 16px 16px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="https://js.puter.com/v2/"></script>
 
@@ -1786,7 +1804,7 @@ async function connectPuter() {
     checkPuterStatus();
     showToast('Puter ile bağlanıldı', 'success');
   } catch(e) { console.warn(e);
-    showToast('Puter ile bağlanılamadı. Lütfen API anahtarı kullanın veya yeni sekmede açın.', 'error');
+    showToast('Puter ile bağlanılamadı. Önizleme ekranında (iframe) engellenmiş olabilir. Lütfen uygulamayı sağ üstten YENİ SEKMEDE AÇIN.', 'error');
   }
 }
 function disconnectPuter() {
@@ -2260,10 +2278,9 @@ Kurallar:
 
 // --- ANALİZ ---
 async function startAnalysis() {
-  if (!apiConfig.gemini.active && !apiConfig.groq.active && !puterAuthed) {
-    showToast("Puter ile bağlanın veya API anahtarı girin.", "error");
-    openPuterInfo();
-    return;
+  // Backend proxy handles auth automatically
+  if (!apiConfig.gemini.active && !apiConfig.groq.active) {
+    // we use the local proxy
   }
   
   const spin = document.getElementById('analyzeSpinner');
@@ -2320,36 +2337,31 @@ async function startAnalysis() {
         parsed = await analyzeWithGroq(b64, apiConfig.groq.key);
         usedModel = "Groq";
       } 
-      // 2. Puter Fallback
+      // 2. Local Backend Fallback
       else {
-        for (let j = 0; j < fallbackQueue.length; j++) {
-          const mod = fallbackQueue[j];
-          trackLog(`${mod.lbl} deneniyor...`);
-          t2.textContent = `${mod.lbl} ile analiz ediliyor`;
-          try {
-            const resp = await safePuterCall(() => puter.ai.chat(
-              [{ role: "user", content: [
-                { type: "text", text: MASTER_PROMPT },
-                { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } }
-              ]}],
-              { model: mod.id }
-            ));
-            
-            const raw = resp?.message?.content || resp?.toString();
-            if (raw) {
-              const cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();
-              parsed = JSON.parse(cleaned);
-              usedModel = mod.lbl;
-              break;
-            }
-          } catch(e) { console.warn(e);
-            console.log(`[Puter] ${mod.lbl} failed:`, e);
-            trackLog(`Hata: ${mod.lbl} (${e.message})`);
-            if (e.message === 'COOLDOWN') throw e; // Dışarı fırlat
-          }
-        }
-      }
 
+        trackLog("AI Studio Backend deneniyor...");
+        t2.textContent = "AI Studio Backend ile analiz ediliyor";
+        try {
+          const resp = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: MASTER_PROMPT, imageBase64: pageObj.base64 })
+          });
+          if (!resp.ok) {
+             const errData = await resp.json();
+             throw new Error(errData.error || 'Backend hatası');
+          }
+          const data = await resp.json();
+          const raw = data.content;
+          const cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();
+          parsed = JSON.parse(cleaned);
+          usedModel = "Gemini 2.5 Pro (Backend)";
+        } catch(e) { console.warn(e);
+          trackLog(`Hata: ${e.message}`);
+        }
+
+      }
       if (!parsed || !parsed.moves) throw new Error("Format okunamadı");
       trackLog(`Başarılı (${usedModel}): ${parsed.moves.length} hamle bulundu.`);
       
@@ -2435,8 +2447,37 @@ function initEditor() {
     boardObj = Chessboard('chessboard', {
       pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
       position: 'start',
-      draggable: true,
-      onDrop: handleBoardDrop
+      draggable: false
+    });
+    
+    // Setup click-to-move
+    let selectedSquare = null;
+    $('#chessboard').on('click', '.square-55d63', function() {
+      const square = $(this).attr('data-square');
+      
+      // If no square is selected yet
+      if (!selectedSquare) {
+        // Only select if there is a piece
+        const piece = boardObj.position()[square];
+        if (piece) {
+          selectedSquare = square;
+          // Add highlight
+          $(this).css('box-shadow', 'inset 0 0 0 4px rgba(242, 85, 90, 0.8)');
+        }
+      } else {
+        // A square was already selected.
+        // Remove all highlights
+        $('#chessboard .square-55d63').css('box-shadow', '');
+        
+        const source = selectedSquare;
+        const target = square;
+        selectedSquare = null;
+        
+        if (source === target) return; // clicked same square
+        
+        // Attempt move using handleBoardDrop logic equivalent
+        handleBoardMove(source, target);
+      }
     });
   }
   
@@ -2444,38 +2485,52 @@ function initEditor() {
   updateBoard(0);
 }
 
-function handleBoardDrop(source, target) {
-  const mStr = `${source}-${target}`;
-  let possible = chess.moves({ verbose: true });
-  let move = possible.find(m => m.from === source && m.to === target);
+function handleBoardMove(source, target) {
+  let ply = boardPly;
+  let moveIdx = Math.floor(ply / 2);
+  let color = (ply % 2 === 0) ? 'w' : 'b';
   
-  if (!move) {
-    let pProm = possible.filter(m => m.from === source && m.to === target && m.promotion);
-    if (pProm.length > 0) move = pProm[0];
+  let tc = new Chess();
+  for(let i=0; i<moveIdx; i++) {
+    if(currentMoves[i].w) tc.move(currentMoves[i].w.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
+    if(currentMoves[i].b) tc.move(currentMoves[i].b.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
   }
-
-  if (move) {
-    const isWhite = chess.turn() === 'w';
-    let pgnMove = move.san;
-    pgnMove = pgnMove.replace('N','A').replace('B','F').replace('R','K').replace('Q','V').replace('K','Ş');
-    
-    let rowIndex = Math.floor(boardPly / 2);
-    if (!currentMoves[rowIndex]) {
-      currentMoves[rowIndex] = { n: currentMoves.length ? currentMoves[currentMoves.length-1].n + 1 : 1, w:'', b:'' };
+  if(color === 'b' && currentMoves[moveIdx] && currentMoves[moveIdx].w) {
+    tc.move(currentMoves[moveIdx].w.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
+  }
+  
+  // To handle promotion, just append 'q' (always promote to Queen for simplicity in this demo)
+  let moveObj = { from: source, to: target };
+  let piece = tc.get(source);
+  if (piece && piece.type === 'p' && (target.charAt(1) === '8' || target.charAt(1) === '1')) {
+    moveObj.promotion = 'q';
+  }
+  
+  let result = tc.move(moveObj);
+  if (result) {
+    let trM = result.san.replace('N','A').replace('B','F').replace('R','K').replace('Q','V').replace('K','Ş');
+    if (!currentMoves[moveIdx]) {
+      currentMoves[moveIdx] = { n: moveIdx+1, w: '', b: '' };
     }
-    
-    if (isWhite) currentMoves[rowIndex].w = pgnMove;
-    else currentMoves[rowIndex].b = pgnMove;
-    
+    currentMoves[moveIdx][color] = trM;
     saveState();
     renderTable();
-    updateBoard(boardPly + 1);
-    showToast(`Hamle kaydedildi: ${pgnMove}`, 'success');
+    boardPly = ply + 1;
+    updateBoard(boardPly);
   } else {
-    showToast('Geçersiz hamle', 'error');
-    return 'snapback';
+    // maybe it was clicking on another piece of the same color
+    const p = boardObj.position()[target];
+    if (p && tc.turn() === p.charAt(0)) {
+       // re-select
+       setTimeout(() => {
+         $('#chessboard .square-' + target).click();
+       }, 50);
+    } else {
+       showToast('Geçersiz hamle!', 'error');
+    }
   }
 }
+function handleBoardDrop() {} // Kept to prevent reference errors if any
 
 function flipBoard() { if (boardObj) boardObj.flip(); }
 
@@ -2650,12 +2705,7 @@ function showSuggest(idx, color, btnEl) {
     list.appendChild(c);
   });
   
-  const rect = btnEl.getBoundingClientRect();
-  const cont = document.querySelector('.moves-table-container').getBoundingClientRect();
-  
   popup.style.display = 'block';
-  popup.style.top = (rect.bottom - cont.top + 5) + 'px';
-  popup.style.left = Math.min((rect.left - cont.left), cont.width - 220) + 'px';
 }
 function closeSuggestPopup() { document.getElementById('suggestPopup').style.display = 'none'; }
 
@@ -2754,6 +2804,12 @@ function applyRawPGN() {
 }
 
 // --- ONAYLAMA (STAGE 3) ---
+
+function tr2en(m) {
+  if (!m) return '';
+  return m.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K');
+}
+
 function confirmMoves() {
   showStage(3);
   const out = document.getElementById('pgnOutput');
@@ -2765,8 +2821,10 @@ function confirmMoves() {
   const ev = document.getElementById('metaEvent').value || '?';
   const d = document.getElementById('metaDate').value || new Date().toISOString().split('T')[0].replace(/-/g,'.');
   const res = document.getElementById('metaResult').value;
+  const rnd = document.getElementById('metaRound').value || '?';
+  const brd = document.getElementById('metaBoard').value || '?';
   
-  let pgn = `[Event "${ev}"]\n[Site "?"]\n[Date "${d}"]\n[Round "?"]\n[White "${w}"]\n[Black "${b}"]\n[Result "${res}"]\n`;
+  let pgn = `[Event "${ev}"]\n[Site "?"]\n[Date "${d}"]\n[Round "${rnd}"]\n[Board "${brd}"]\n[White "${w}"]\n[Black "${b}"]\n[Result "${res}"]\n`;
   if (we) pgn += `[WhiteElo "${we}"]\n`;
   if (be) pgn += `[BlackElo "${be}"]\n`;
   pgn += "\n";
@@ -2775,7 +2833,7 @@ function confirmMoves() {
   let validMoveCount = 0;
   currentMoves.forEach(m => {
     if (m.w || m.b) {
-      moveStr += `${m.n}. ${m.w || ''} ${m.b || ''} `;
+      moveStr += `${m.n}. ${tr2en(m.w) || ''} ${tr2en(m.b) || ''} `;
       if (m.w) validMoveCount++;
       if (m.b) validMoveCount++;
     }
@@ -2801,8 +2859,36 @@ function copyPGN() {
   const text = document.getElementById('pgnOutput').textContent;
   navigator.clipboard.writeText(text).then(() => showToast('PGN kopyalandı!','success'));
 }
-function copyPGNasImage() {
-  showToast('PNG yakında eklenecek','info'); // Şimdilik gizli (user request)
+async function copyPGNasImage() {
+  const el = document.getElementById('pgnOutput');
+  const oldBg = el.style.background;
+  el.style.background = 'var(--bg-card)';
+  
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-primary') || '#0f0f13',
+      scale: 2
+    });
+    el.style.background = oldBg;
+    
+    canvas.toBlob(async (blob) => {
+      try {
+        const item = new ClipboardItem({ "image/png": blob });
+        await navigator.clipboard.write([item]);
+        showToast('PNG olarak panoya kopyalandı!', 'success');
+      } catch (err) {
+        // Fallback for browsers that don't support ClipboardItem
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'chess_notation.png';
+        a.click();
+        showToast('PNG indirildi (pano desteklenmiyor).', 'success');
+      }
+    }, 'image/png');
+  } catch(e) {
+    el.style.background = oldBg;
+    showToast('PNG oluşturulamadı.', 'error');
+  }
 }
 function goBackToEdit() { showStage(2); }
 function resetApp() {
@@ -2947,7 +3033,34 @@ function copyCurrentHistoryPGN() {
   const t = document.getElementById('historyDetailPGN').textContent;
   navigator.clipboard.writeText(t).then(() => showToast('PGN kopyalandı!','success'));
 }
-function copyCurrentHistoryPNG() { showToast('PNG kopyalama yakında eklenecek','info'); }
+async function copyCurrentHistoryPNG() {
+  const el = document.getElementById('historyDetailPGN');
+  const oldBg = el.style.background;
+  el.style.background = 'var(--bg-card)';
+  try {
+    const canvas = await html2canvas(el, {
+      backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-primary') || '#0f0f13',
+      scale: 2
+    });
+    el.style.background = oldBg;
+    canvas.toBlob(async (blob) => {
+      try {
+        const item = new ClipboardItem({ "image/png": blob });
+        await navigator.clipboard.write([item]);
+        showToast('PNG panoya kopyalandı!', 'success');
+      } catch(err) {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'history_notation.png';
+        a.click();
+        showToast('PNG indirildi.', 'success');
+      }
+    }, 'image/png');
+  } catch(e) {
+    el.style.background = oldBg;
+    showToast('PNG oluşturulamadı.', 'error');
+  }
+}
 function deleteCurrentHistoryEntry() {
   if (!confirm('Bu analizi silmek istediğinize emin misiniz?')) return;
   let h = getHistory();
