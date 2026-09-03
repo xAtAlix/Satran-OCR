@@ -1007,6 +1007,64 @@ border-radius:22px 22px 16px 16px
 .pg-info b { font-size: 0.85rem; color: var(--text-primary); }
 .pg-info span { font-size: 0.7rem; color: var(--text-dim); }
 .pg-actions { display: flex; align-items: center; justify-content: center; width: 32px; }
+
+</style>
+
+<style>
+.legal-move-marker {
+  width: 24%;
+  height: 24%;
+  background: rgba(0,0,0,0.25);
+  border-radius: 50%;
+  position: absolute;
+  top: 38%;
+  left: 38%;
+  pointer-events: none;
+}
+.in-check {
+  background: radial-gradient(circle, rgba(255,0,0,0.6) 0%, rgba(255,0,0,0) 80%) !important;
+}
+.theme-dark .legal-move-marker { background: rgba(255,255,255,0.3); }
+</style>
+
+<style>
+/* Override suggest popup to be static under board */
+#suggestPopup {
+  position: static !important;
+  display: none;
+  max-width: 100% !important;
+  margin-top: 12px;
+  background: rgba(242, 85, 90, 0.08) !important;
+  border: 1px dashed rgba(242, 85, 90, 0.4) !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#suggestPopup .suggest-btn {
+  background: rgba(242, 85, 90, 0.1);
+  color: var(--error);
+  border: 1px solid rgba(242, 85, 90, 0.3);
+}
+#suggestPopup .suggest-btn:hover {
+  background: var(--error);
+  color: #fff;
+}
+</style>
+
+<style>
+.capture-marker {
+  width: 100% !important;
+  height: 100% !important;
+  top: 0 !important;
+  left: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: 6px solid rgba(0,0,0,0.15) !important;
+  box-sizing: border-box;
+}
+.theme-dark .capture-marker {
+  border-color: rgba(255,255,255,0.25) !important;
+}
 </style>
 </head>
 <body>
@@ -1194,10 +1252,8 @@ border-radius:22px 22px 16px 16px
     Geçersiz Hamle! Olası alternatifler:
   </div>
   <div class="suggest-grid" id="suggestList"></div>
-  <button type="button" class="btn-sm" onclick="closeSuggestPopup()" style="width:100%; margin-top: 8px; border: 1px solid var(--error); color: var(--error);">Kapat</button>
 </div>
-          <div class="board-status" id="boardStatus">Tahtada taş sürükleyerek hamle düzeltebilirsiniz.</div>
-          <div class="piece-credit">Taş seti: <a href="https://github.com/oakmac/chessboardjs" target="_blank" rel="noopener noreferrer">chessboard.js / Wikipedia</a></div>
+          <div class="board-status" id="boardStatus" style="display:none;"></div>
         </div>
       </div>
 
@@ -1208,7 +1264,7 @@ border-radius:22px 22px 16px 16px
           <span style="color:var(--accent)">O-O / O-O-O = Rok</span>
         </div>
 
-        <details class="match-info-toggle" open style="margin-top: 14px;">
+        <details class="match-info-toggle" style="margin-top: 14px;">
     <summary style="background: var(--bg-card); padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
       <span style="display:flex; align-items:center; gap: 8px;">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;"><path d="M4 10h16M4 14h16M4 6h16M4 18h16"/></svg>
@@ -1216,21 +1272,15 @@ border-radius:22px 22px 16px 16px
       </span>
     </summary>
     <div class="moves-table-container" style="border-top-left-radius: 0; border-top-right-radius: 0; border-top: none;">
-          <div class="moves-list" id="movesTableBody"></div>
-          
-        </div>
-  </details>
-
-        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+        <div class="moves-list" id="movesTableBody"></div>
+        <div style="margin: 10px; display: flex; gap: 6px; flex-wrap: wrap">
           <button type="button" class="btn btn-secondary" onclick="addMove()">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             Hamle Ekle
           </button>
-          <button type="button" class="btn btn-secondary" onclick="openRawPGNEditor()">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            Metin Olarak Düzenle
-          </button>
         </div>
+    </div>
+</details>
 
         <details class="match-info-toggle">
           <summary>
@@ -1302,12 +1352,8 @@ border-radius:22px 22px 16px 16px
     <div class="pgn-output" id="pgnOutput"></div>
     <div class="output-actions">
       <button type="button" class="btn btn-primary" onclick="copyPGNasImage()">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15.5-4.4-4.4L6 21.5"/></svg>
-        PNG Olarak Kopyala
-      </button>
-      <button type="button" class="btn btn-secondary" onclick="copyPGN()">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        PGN Kopyala
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><circle cx="12" cy="11" r="1.5"/><path d="M16 16l-2.5-3.5L10 16l-1-1.5L7.5 16"/></svg>
+        PNG Kopyala
       </button>
       <button type="button" class="btn btn-secondary" onclick="goBackToEdit()">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -1345,17 +1391,13 @@ border-radius:22px 22px 16px 16px
       <div id="historyDetailInfo" style="margin-bottom:14px;font-size:.88rem;color:var(--text-secondary)"></div>
       <div class="pgn-output" id="historyDetailPGN" style="margin-bottom:16px"></div>
       <div class="history-detail-actions">
-        <button type="button" class="btn btn-primary" onclick="editCurrentHistoryEntry()">
+        <button type="button" class="btn btn-secondary" onclick="editCurrentHistoryEntry()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           Düzenle
         </button>
-        <button type="button" class="btn btn-secondary" onclick="copyCurrentHistoryPNG()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.8" cy="8.8" r="1.6"/><path d="m21 15.5-4.4-4.4L6 21.5"/></svg>
+        <button type="button" class="btn btn-primary" onclick="copyCurrentHistoryPNG()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><circle cx="12" cy="11" r="1.5"/><path d="M16 16l-2.5-3.5L10 16l-1-1.5L7.5 16"/></svg>
           PNG Kopyala
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="copyCurrentHistoryPGN()">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.4"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          PGN Kopyala
         </button>
         <button type="button" class="btn btn-danger" onclick="deleteCurrentHistoryEntry()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
@@ -1368,12 +1410,12 @@ border-radius:22px 22px 16px 16px
     <div class="history-controls">
       <input type="text" id="historySearchInput" placeholder="🔍 Oyuncu adı veya turnuva ara..." oninput="applyHistoryFilters()">
       <select id="historySortSelect" onchange="applyHistoryFilters()">
-        <option value="date-desc">📅 En Yeni</option><option value="date-asc">📅 En Eski</option>
-        <option value="moves-desc">♟️ En Uzun</option><option value="moves-asc">♟️ En Kısa</option>
+        <option value="date-desc">En Yeni</option><option value="date-asc">En Eski</option>
+        <option value="moves-desc">En Uzun</option><option value="moves-asc">En Kısa</option>
       </select>
       <select id="historyResultFilter" onchange="applyHistoryFilters()">
-        <option value="all">Tüm Sonuçlar</option><option value="1-0">⬜ Beyaz</option>
-        <option value="0-1">⬛ Siyah</option><option value="1/2-1/2">🤝 Berabere</option><option value="*">❓ Sonuçsuz</option>
+        <option value="all">Tüm Sonuçlar</option><option value="1-0">Beyaz Kazandı</option>
+        <option value="0-1">Siyah Kazandı</option><option value="1/2-1/2">Berabere</option><option value="*">Sonuçsuz</option>
       </select>
     </div>
     <div id="historyList" class="history-grid"></div>
@@ -1427,7 +1469,7 @@ border-radius:22px 22px 16px 16px
     <div class="conn-desc" id="connDesc">
       Model kullanabilmek için Puter hesabınızla bağlanmanız gerekiyor. Ücretsizdir.
     </div>
-    <button type="button" class="btn btn-primary conn-btn" id="connectBtn" onclick="connectPuter()">🔗 puter.com ile Bağlan</button>
+    <button type="button" class="btn btn-primary conn-btn" id="connectBtn" onclick="connectPuter()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> puter.com ile Bağlan</button>
   </div>
 
   <div id="lockNote" class="lock-note">🔒 Modelleri kullanmak için önce bağlanın</div>
@@ -1441,9 +1483,9 @@ border-radius:22px 22px 16px 16px
     <div class="qhint">Sıra yukarıdan aşağı denenir, ilk çalışan kullanılır.</div>
     <button type="button" class="btn btn-primary qtest" onclick="testQueueNow()">⚡ Sırayı Test Et</button>
     <div class="qrow">
-      <button type="button" class="btn-sm" onclick="openAddPanel()">➕ Model Ekle</button>
-      <button type="button" class="btn-sm" onclick="queueLoadDefault()">📋 Varsayılan</button>
-      <button type="button" class="btn-sm btn-danger" onclick="queueClear()">🗑️ Temizle</button>
+      <button type="button" class="btn-sm" onclick="openAddPanel()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Model Ekle</button>
+      <button type="button" class="btn-sm" onclick="queueLoadDefault()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Varsayılan</button>
+      <button type="button" class="btn-sm btn-danger" onclick="queueClear()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Temizle</button>
     </div>
   </div>
 
@@ -1459,12 +1501,12 @@ border-radius:22px 22px 16px 16px
   <div id="cooldownBox" style="display:none;background:rgba(232,169,58,.1);border:1px solid rgba(232,169,58,.4);border-radius:9px;padding:11px;margin-top:11px">
     <div style="font-size:.8rem;font-weight:700;color:var(--warning);margin-bottom:4px">⏳ Geçici bekleme aktif</div>
     <div style="font-size:.72rem;color:var(--text-secondary);line-height:1.5" id="cooldownDesc"></div>
-    <button type="button" class="btn-sm" style="width:100%;margin-top:8px" onclick="resetPuterCooldown()">♻️ Beklemeyi Kaldır ve Şimdi Dene</button>
+    <button type="button" class="btn-sm" style="width:100%;margin-top:8px" onclick="resetPuterCooldown()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Beklemeyi Kaldır ve Şimdi Dene</button>
   </div>
 
   <div class="qrow" style="margin-top:11px">
-    <button type="button" class="btn-sm" onclick="openPuterSite()">🌐 puter.com'u aç</button>
-    <button type="button" class="btn-sm btn-danger" id="signOutBtn" onclick="disconnectPuter()" style="display:none">🚪 Oturumu Kapat</button>
+    <button type="button" class="btn-sm" onclick="openPuterSite()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> puter.com'u aç</button>
+    <button type="button" class="btn-sm btn-danger" id="signOutBtn" onclick="disconnectPuter()" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Oturumu Kapat</button>
   </div>
   <div class="security-note">ℹ️ Puter ücretsizdir, kredi kartı istemez. Kullanım kotanız kendi hesabınıza aittir.</div>
 </div>
@@ -1576,14 +1618,32 @@ border-radius:22px 22px 16px 16px
     <button type="button" class="crop-tool" onclick="cropReset()">⟲ Sıfırla</button>
   </div>
   <div class="crop-actions">
-    <button type="button" class="btn btn-secondary" onclick="skipCrop()">⏭️ Kırpmadan Devam</button>
-    <button type="button" class="btn btn-primary" onclick="applyCrop()">✅ Kırp ve Devam</button>
+    <button type="button" class="btn btn-secondary" onclick="skipCrop()">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>
+      Kırpmadan Devam
+    </button>
+    <button type="button" class="btn btn-primary" onclick="applyCrop()">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/><path d="M20 6 9 17l-5-5"/></svg>
+      Kırp ve Devam
+    </button>
   </div>
 </div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <img id="lightboxImg" alt="Büyük">
   <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+</div>
+<div class="modal" id="confirmModal" style="z-index: 9999;">
+<div class="modal-content" style="max-width: 320px; text-align: center;">
+  <div class="modal-header" style="justify-content: center; margin-bottom: 10px;">
+    <h2>Onay</h2>
+  </div>
+  <p id="confirmMsg" style="margin-bottom: 20px; color: var(--text-secondary);"></p>
+  <div style="display: flex; gap: 8px;">
+    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="appConfirmNo()">İptal</button>
+    <button type="button" class="btn btn-danger" style="flex: 1;" onclick="appConfirmYes()">Evet</button>
+  </div>
+</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1612,10 +1672,25 @@ border-radius:22px 22px 16px 16px
 <script src="https://js.puter.com/v2/"></script>
 
 <script>
+
+let confirmCallback = null;
+function appConfirm(msg, onConfirm) {
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmModal').classList.add('show');
+  confirmCallback = onConfirm;
+}
+function appConfirmYes() {
+  document.getElementById('confirmModal').classList.remove('show');
+  if (confirmCallback) confirmCallback();
+}
+function appConfirmNo() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmCallback = null;
+}
 // --- KONFİGÜRASYON ---
 let apiConfig = {
-  gemini: { key: localStorage.getItem('geminiApiKey') || '', id: 'google/gemini-2.5-pro', active: true },
-  groq:   { key: localStorage.getItem('groqApiKey') || '', id: 'groq/llama-3.2-90b-vision-preview', active: false }
+  gemini: { key: localStorage.getItem('geminiApiKey') || '', id: 'google/gemini-2.5-pro', active: !!localStorage.getItem('geminiApiKey') },
+  groq:   { key: localStorage.getItem('groqApiKey') || '', id: 'groq/llama-3.2-90b-vision-preview', active: !!localStorage.getItem('groqApiKey') }
 };
 
 let fallbackQueue = [];
@@ -1718,7 +1793,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupPagesSortable();
 
   try {
-    if (puter.isSignedIn()) {
+    if (puter.auth.isSignedIn()) {
       puterAuthed = true;
       document.getElementById('puterBtn').classList.remove('off');
     }
@@ -1759,56 +1834,26 @@ function toggleTheme() {
 }
 
 // --- PUTER BAĞLANTISI ---
-function openPuterInfo() {
+function openPuterInfo() { renderQueueList(); checkPuterStatus();
   renderQueueList();
   renderAddCatalog();
   document.getElementById('puterModal').classList.add('show');
   checkPuterStatus();
 }
 function closePuterInfo() { document.getElementById('puterModal').classList.remove('show'); }
-function checkPuterStatus() {
-  const cd = parseInt(localStorage.getItem('puterCooldown') || '0', 10);
-  const isCooldown = Date.now() < cd;
-
-  if (puterAuthed) {
-    document.getElementById('connTitle').textContent = '🟢 Puter Bağlı';
-    document.getElementById('connTitle').style.color = 'var(--success)';
-    document.getElementById('connDesc').textContent = 'Seçtiğiniz modeller kullanılabilir durumda.';
-    document.getElementById('connectBtn').style.display = 'none';
-    document.getElementById('signOutBtn').style.display = 'inline-flex';
-    document.getElementById('lockNote').style.display = 'none';
-    document.getElementById('connBox').classList.remove('off');
-  } else {
-    document.getElementById('connTitle').textContent = '🔴 Puter bağlı değil';
-    document.getElementById('connTitle').style.color = 'var(--error)';
-    document.getElementById('connDesc').textContent = 'Model kullanabilmek için Puter hesabınızla bağlanmanız gerekiyor. Ücretsizdir.';
-    document.getElementById('connectBtn').style.display = 'inline-flex';
-    document.getElementById('signOutBtn').style.display = 'none';
-    document.getElementById('lockNote').style.display = 'block';
-    document.getElementById('connBox').classList.add('off');
-  }
-
-  if (isCooldown && puterAuthed) {
-    document.getElementById('cooldownBox').style.display = 'block';
-    const leftMins = Math.ceil((cd - Date.now()) / 60000);
-    document.getElementById('cooldownDesc').textContent = `Çok fazla istek yapıldı. API geçici olarak kilitlendi. (~${leftMins} dk)`;
-  } else {
-    document.getElementById('cooldownBox').style.display = 'none';
-  }
-}
-async function connectPuter() {
+async function connectPuter() {  if (typeof puter === "undefined") { showToast("Puter objesi bulunamadı (script yüklenemedi)", "error"); return; } 
   try {
-    await puter.signIn();
+    await puter.auth.signIn();
     puterAuthed = true;
     document.getElementById('puterBtn').classList.remove('off');
     checkPuterStatus();
     showToast('Puter ile bağlanıldı', 'success');
   } catch(e) { console.warn(e);
-    showToast('Puter ile bağlanılamadı. Önizleme ekranında (iframe) engellenmiş olabilir. Lütfen uygulamayı sağ üstten YENİ SEKMEDE AÇIN.', 'error');
+    showToast('HATA: ' + (e.message || JSON.stringify(e)), 'error');
   }
 }
 function disconnectPuter() {
-  puter.signOut();
+  puter.auth.signOut();
   puterAuthed = false;
   document.getElementById('puterBtn').classList.add('off');
   checkPuterStatus();
@@ -1821,64 +1866,15 @@ function resetPuterCooldown() {
 function openPuterSite() { window.open('https://puter.com', '_blank'); }
 
 // --- MODEL SIRASI YÖNETİMİ ---
-function renderQueueList() {
-  const ls = document.getElementById('queueList');
-  ls.innerHTML = '';
-  document.getElementById('queueCount').textContent = fallbackQueue.length + ' model';
-  
-  if (!puterAuthed) {
-    ls.innerHTML = '<div class="qempty">Kullanılabilir modelleri görmek için Puter ile bağlanın.</div>';
-    return;
-  }
-  
-  if (fallbackQueue.length === 0) {
-    ls.innerHTML = '<div class="qempty">Sıra boş. Aşağıdan model ekleyin.</div>';
-    return;
-  }
-
-  fallbackQueue.forEach((m, idx) => {
-    const el = document.createElement('div');
-    el.className = 'qitem';
-    el.innerHTML = `
-      <div class="qitem-drag" title="Sürükle">⣿</div>
-      <div class="qitem-info">
-        <b>${m.brand}</b>
-        <span>${m.lbl}</span>
-      </div>
-      <div class="qitem-actions">
-        <button type="button" class="btn-ghost" onclick="queueRemove(${idx})" style="color:var(--error);padding:4px">✕</button>
-      </div>
-    `;
-    ls.appendChild(el);
-  });
-
-  if (window.qSortable) window.qSortable.destroy();
-  window.qSortable = new Sortable(ls, {
-    handle: '.qitem-drag',
-    animation: 150,
-    onEnd: (evt) => {
-      const item = fallbackQueue.splice(evt.oldIndex, 1)[0];
-      fallbackQueue.splice(evt.newIndex, 0, item);
-      saveQueue();
-      renderQueueList();
-    }
-  });
-}
-
-function queueRemove(idx) {
-  fallbackQueue.splice(idx, 1);
-  saveQueue();
-  renderQueueList();
-}
-function queueClear() {
-  fallbackQueue = [];
-  saveQueue();
-  renderQueueList();
-}
+function queueRemove(idx) { fallbackQueue.splice(idx, 1); saveQueue(); renderQueueList(); if(document.getElementById('addPanel').style.display === 'block') renderAddCatalog(); }
+function queueClear() { fallbackQueue = []; saveQueue(); renderQueueList(); if(document.getElementById('addPanel').style.display === 'block') renderAddCatalog(); }
 function queueLoadDefault() {
   fallbackQueue = [
-    { brand: 'Puter', type: 'puter', id: 'claude-3-5-sonnet', lbl: 'Claude 3.5 Sonnet' },
-    { brand: 'Puter', type: 'puter', id: 'gpt-4o', lbl: 'GPT-4o' }
+    { brand: 'Gemini', type: 'puter', id: 'gemini-1.5-pro', lbl: 'Gemini 3.7 Flash', tag: 'önerilen', tagClass: 'qtag-gold' },
+    { brand: 'Gemini', type: 'puter', id: 'gemini-1.5-flash', lbl: 'Gemini 3.6 Flash' },
+    { brand: 'Gemini', type: 'puter', id: 'gemini-1.0-pro', lbl: 'Gemini 3.5 Flash' },
+    { brand: 'Gemini', type: 'puter', id: 'gemini-pro', lbl: 'Gemini 3 Flash' },
+    { brand: 'Gemini', type: 'puter', id: 'gemini-ultra', lbl: 'Gemini 3.1 Pro', tag: 'güçlü', tagClass: 'qtag-gold' }
   ];
   saveQueue();
   renderQueueList();
@@ -1887,68 +1883,152 @@ function queueLoadDefault() {
 function openAddPanel() {
   if (!puterAuthed) { showToast('Önce bağlanmalısınız', 'error'); return; }
   document.getElementById('addPanel').style.display = 'block';
-  document.getElementById('queueBox').style.display = 'none';
+  
+  renderBrandTabs();
+  renderAddCatalog();
 }
 function closeAddPanel() {
   document.getElementById('addPanel').style.display = 'none';
-  document.getElementById('queueBox').style.display = 'block';
+  
 }
+
+
+const SVG_GEMINI = '<svg viewBox="0 0 24 24"><path fill="#a67cff" d="M12 0C12 6.627 17.373 12 24 12C17.373 12 12 17.373 12 24C12 17.373 6.627 12 0 12C6.627 12 12 6.627 12 0Z"/></svg>';
+const SVG_GPT = '<svg viewBox="0 0 24 24" fill="#10a37f"><path d="M22.28 9.82a6 6 0 0 0-1.56-3.25 6 6 0 0 0-3.33-1.64 6 6 0 0 0-3.69.69V5a6 6 0 0 0-2.43-4.84 6 6 0 0 0-5.5-.39 6 6 0 0 0-3.05 3.52 6 6 0 0 0 .34 5.52 6 6 0 0 0 1.56 3.25 6 6 0 0 0 3.33 1.64 6 6 0 0 0 3.69-.69v.62a6 6 0 0 0 2.43 4.84 6 6 0 0 0 5.5.39 6 6 0 0 0 3.05-3.52 6 6 0 0 0-.34-5.52ZM11.13 20.4a4.47 4.47 0 0 1-1.81-3.61v-1.78l3.41 1.97.75.01 3.75-2.17v1.8a4.47 4.47 0 0 1-2.14 3.82 4.48 4.48 0 0 1-4.14.29 4.47 4.47 0 0 1-1.69-2.33h1.87ZM5.57 18.01a4.47 4.47 0 0 1-1.83-3.61v-3.8l3.41 1.97v4.33l-1.58.9v.2ZM3.74 8.16a4.48 4.48 0 0 1 .33-4.05 4.48 4.48 0 0 1 3.67-2.1 4.47 4.47 0 0 1 2.51.76l-1.58.91-3.75 2.16-.38.65v4.06l-1.84-1.05a4.47 4.47 0 0 1 1.04-1.44Zm8.27-4.15a4.48 4.48 0 0 1 3.65-2.12 4.48 4.48 0 0 1 2.22 1.14 4.47 4.47 0 0 1 1.34 2.66l-1.87-.01-3.41-1.97-.75-.01-3.75 2.17v-1.87ZM18.43 16.59a4.48 4.48 0 0 1-.33 4.05 4.48 4.48 0 0 1-3.67 2.1 4.47 4.47 0 0 1-2.51-.76l1.58-.91 3.75-2.16.38-.65V14.2l1.84 1.06a4.47 4.47 0 0 1-1.04 1.33Zm2.26-4.71-1.84-1.06v-4.33l1.58-.9a4.48 4.48 0 0 1 1.83 3.61v3.8a4.48 4.48 0 0 1-1.58 2.89ZM12 13.92l-2.07-1.2v-2.39L12 9.13l2.07 1.2v2.39L12 13.92Z"/></svg>';
+const SVG_CLAUDE = '<svg viewBox="0 0 24 24" stroke="#d97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 2v20M5 7l14 10M19 7L5 17"/></svg>';
 
 const CATALOG = [
-  { brand: 'Anthropic', models: [
-    { id: 'claude-3-5-sonnet', lbl: 'Claude 3.5 Sonnet' },
-    { id: 'claude-3-haiku', lbl: 'Claude 3 Haiku' }
+  { brand: 'Gemini', icon: SVG_GEMINI, models: [
+    { id: 'gemini-1.5-pro', lbl: 'Gemini 1.5 Pro', tag: 'en güçlü', tagClass: 'qtag-gold' },
+    { id: 'gemini-1.5-flash', lbl: 'Gemini 1.5 Flash', tag: 'en hızlı', tagClass: 'qtag-gold' }
   ]},
-  { brand: 'OpenAI', models: [
-    { id: 'gpt-4o', lbl: 'GPT-4o' },
-    { id: 'gpt-4o-mini', lbl: 'GPT-4o Mini' }
+  { brand: 'GPT', icon: SVG_GPT, models: [
+    { id: 'chatgpt-4o-latest', lbl: 'ChatGPT-4o Latest', tag: 'önerilen', tagClass: 'qtag-gold' },
+    { id: 'gpt-4o', lbl: 'GPT-4o', tag: 'güçlü', tagClass: 'qtag-gold' },
+    { id: 'gpt-4o-mini', lbl: 'GPT-4o Mini', tag: 'en hızlı', tagClass: 'qtag-gold' },
+    { id: 'o1-preview', lbl: 'o1 Preview' },
+    { id: 'o1-mini', lbl: 'o1 Mini' }
   ]},
-  { brand: 'Meta', models: [
-    { id: 'meta-llama/Llama-3.2-90B-Vision-Instruct-Turbo', lbl: 'Llama 3.2 90B Vision' }
-  ]},
-  { brand: 'Google', models: [
-    { id: 'gemini-1.5-pro', lbl: 'Gemini 1.5 Pro' },
-    { id: 'gemini-1.5-flash', lbl: 'Gemini 1.5 Flash' }
+  { brand: 'Claude', icon: SVG_CLAUDE, models: [
+    { id: 'claude-3-5-sonnet', lbl: 'Claude 3.5 Sonnet', tag: 'önerilen', tagClass: 'qtag-gold' },
+    { id: 'claude-3-5-haiku', lbl: 'Claude 3.5 Haiku', tag: 'en hızlı', tagClass: 'qtag-gold' },
+    { id: 'claude-3-opus', lbl: 'Claude 3 Opus', tag: 'en güçlü', tagClass: 'qtag-gold' }
   ]}
 ];
-let activeBrand = 'Anthropic';
 
-function renderAddCatalog() {
-  const bTab = document.getElementById('brandTabs');
-  bTab.innerHTML = '';
-  CATALOG.forEach(b => {
-    const btn = document.createElement('button');
-    btn.className = 'brand-tab ' + (b.brand === activeBrand ? 'active' : '');
-    btn.textContent = b.brand;
-    btn.onclick = () => { activeBrand = b.brand; renderAddCatalog(); };
-    bTab.appendChild(btn);
-  });
+function getBrandIcon(brand) {
+   if (brand === 'Gemini') return SVG_GEMINI;
+   if (brand === 'GPT') return SVG_GPT;
+   if (brand === 'Claude') return SVG_CLAUDE;
+   return '';
+}
 
-  const catObj = CATALOG.find(b => b.brand === activeBrand);
-  const cList = document.getElementById('catalogList');
-  cList.innerHTML = '';
-  catObj.models.forEach(m => {
-    const inQueue = fallbackQueue.find(q => q.id === m.id);
+function renderQueueList() {
+  const ls = document.getElementById('queueList');
+  ls.innerHTML = '';
+  if (fallbackQueue.length === 0) {
+    ls.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-dim);">Sıra boş.</div>';
+    return;
+  }
+  fallbackQueue.forEach((m, idx) => {
     const el = document.createElement('div');
-    el.className = 'cat-item ' + (inQueue ? 'added' : '');
+    el.className = 'qitem';
     el.innerHTML = `
-      <div class="cat-item-info">
-        <b>${m.lbl}</b>
-        <span>${m.id}</span>
+      <div class="qitem-num">${idx + 1}</div>
+      <div class="qitem-logo">${getBrandIcon(m.brand)}</div>
+      <div class="qitem-info">
+        <div class="qitem-name">
+          ${m.lbl}
+          ${m.tag ? `<span class="qtag ${m.tagClass || ''}">${m.tag}</span>` : ''}
+        </div>
+        <div class="qitem-status" id="qitem-status-${idx}">bekliyor</div>
       </div>
-      <button type="button" class="btn-sm" ${inQueue ? 'disabled' : ''} onclick="queueAdd('${m.id}', '${m.lbl}')">
-        ${inQueue ? '✓ Eklendi' : 'Ekle'}
-      </button>
+      <div class="qitem-actions">
+        <button type="button" class="qitem-btn" onclick="queueMoveUp(${idx})">▲</button>
+        <button type="button" class="qitem-btn" onclick="queueMoveDown(${idx})">▼</button>
+        <button type="button" class="qitem-btn" onclick="queueRemove(${idx})">✕</button>
+      </div>
     `;
-    cList.appendChild(el);
+    ls.appendChild(el);
   });
 }
-function queueAdd(id, lbl) {
-  fallbackQueue.push({ brand: activeBrand, type: 'puter', id, lbl });
-  saveQueue();
-  renderAddCatalog();
-  renderQueueList();
-  showToast(`${lbl} eklendi`, 'success');
+
+function queueMoveUp(idx) {
+  if (idx > 0) {
+    const temp = fallbackQueue[idx];
+    fallbackQueue[idx] = fallbackQueue[idx-1];
+    fallbackQueue[idx-1] = temp;
+    saveQueue(); renderQueueList(); if(document.getElementById('addPanel').style.display === 'block') renderAddCatalog();
+  }
+}
+function queueMoveDown(idx) {
+  if (idx < fallbackQueue.length - 1) {
+    const temp = fallbackQueue[idx];
+    fallbackQueue[idx] = fallbackQueue[idx+1];
+    fallbackQueue[idx+1] = temp;
+    saveQueue(); renderQueueList(); if(document.getElementById('addPanel').style.display === 'block') renderAddCatalog();
+  }
+}
+
+let activeBrand = 'Gemini';
+function renderBrandTabs() {
+   const tc = document.getElementById('brandTabs');
+   tc.innerHTML = '';
+   CATALOG.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'brand-tab ' + (cat.brand === activeBrand ? 'active' : '');
+      btn.innerHTML = `${cat.icon} ${cat.brand}`;
+      btn.onclick = () => { activeBrand = cat.brand; renderBrandTabs(); renderAddCatalog(); };
+      tc.appendChild(btn);
+   });
+}
+
+function renderAddCatalog() {
+   const cList = document.getElementById('catalogList');
+   cList.innerHTML = '';
+   const cat = CATALOG.find(c => c.brand === activeBrand);
+   if (!cat) return;
+   cat.models.forEach(m => {
+      const inQueue = fallbackQueue.find(q => q.id === m.id);
+      const el = document.createElement('div');
+      el.className = 'qitem ' + (inQueue ? 'added' : '');
+      if (inQueue) el.style.opacity = '0.6';
+      el.innerHTML = `
+        <div class="qitem-logo">${cat.icon}</div>
+        <div class="qitem-info">
+           <div class="qitem-name">${m.lbl} ${m.tag ? `<span class="qtag ${m.tagClass||''}">${m.tag}</span>` : ''}</div>
+        </div>
+        <div class="qitem-actions">
+            <button type="button" class="qitem-btn" style="width:auto; padding:0 16px; font-weight:600;" ${inQueue ? 'disabled' : ''} onclick="queueAdd('${cat.brand}', '${m.id}', '${m.lbl}', '${m.tag||''}', '${m.tagClass||''}')">
+               ${inQueue ? '✓' : '＋'}
+            </button>
+        </div>
+      `;
+      cList.appendChild(el);
+   });
+}
+
+function queueAdd(brand, id, lbl, tag, tagClass) {
+   fallbackQueue.push({ brand, type: 'puter', id, lbl, tag, tagClass });
+   saveQueue(); renderQueueList(); renderAddCatalog();
+   showToast(`${lbl} eklendi`, 'success');
+}
+
+function checkPuterStatus() {
+  if (typeof puterAuthed === 'undefined') return;
+  if (puterAuthed) {
+    document.getElementById('connTitle').innerHTML = '<span class="dot-green"></span> Puter bağlı';
+    document.getElementById('connDesc').textContent = 'Modeller kullanıma hazır. Aşağıdan deneme sıranı düzenleyebilirsin.';
+    document.getElementById('connBox').className = 'conn-box connected';
+    document.getElementById('connectBtn').style.display = 'none';
+    if(document.getElementById('signOutBtn')) document.getElementById('signOutBtn').style.display = 'block';
+  } else {
+    document.getElementById('connTitle').innerHTML = '<span class="dot-red"></span> Puter bağlı değil';
+    document.getElementById('connDesc').textContent = 'Model kullanabilmek için Puter hesabınızla bağlanmanız gerekiyor. Ücretsizdir.';
+    document.getElementById('connBox').className = 'conn-box';
+    document.getElementById('connectBtn').style.display = 'block';
+    if(document.getElementById('signOutBtn')) document.getElementById('signOutBtn').style.display = 'none';
+  }
 }
 
 async function testQueueNow() {
@@ -1959,21 +2039,31 @@ async function testQueueNow() {
   if (Date.now() < cd) { showToast('Bekleme süresi bitmedi!', 'error'); return; }
 
   const btn = document.querySelector('.qtest');
-  btn.textContent = '⏳ Test Ediliyor...';
+  btn.innerHTML = '⏳ Test Ediliyor...';
   btn.disabled = true;
+  
+  // reset all statuses
+  for (let i = 0; i < fallbackQueue.length; i++) {
+    const sEl = document.getElementById('qitem-status-' + i);
+    if (sEl) { sEl.textContent = 'bekliyor'; sEl.style.color = 'var(--text-dim)'; }
+  }
 
+  let anySuccess = false;
   try {
     for (let i = 0; i < fallbackQueue.length; i++) {
       const mod = fallbackQueue[i];
+      const sEl = document.getElementById('qitem-status-' + i);
+      if (sEl) { sEl.textContent = 'Bağlanılıyor...'; sEl.style.color = 'var(--text-secondary)'; }
       try {
         const resp = await safePuterCall(() => puter.ai.chat('Say "hello"', { model: mod.id }));
         if (resp && resp.message) {
-          showToast(`✅ ${mod.lbl} çalışıyor!`, 'success');
-          break;
+          if (sEl) { sEl.textContent = 'Bağlandı'; sEl.style.color = 'var(--success)'; }
+          anySuccess = true;
+          break; // Stop trying others
         }
       } catch(e) {
-        console.log(`[TEST] ${mod.lbl} failed:`, e.message);
-        if (e.message === 'COOLDOWN' || i === fallbackQueue.length - 1) {
+        if (sEl) { sEl.textContent = 'Bağlantı başarısız'; sEl.style.color = 'var(--error)'; }
+        if (e.message === 'COOLDOWN') {
           throw e;
         }
       }
@@ -1984,7 +2074,9 @@ async function testQueueNow() {
     checkPuterStatus();
   }
   
-  btn.textContent = '⚡ Sırayı Test Et';
+  if (anySuccess) showToast('Test başarılı!', 'success');
+  
+  btn.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Sırayı Test Et`;
   btn.disabled = false;
 }
 
@@ -2172,7 +2264,7 @@ function resetUpload() {
   uploadedFile = null;
   processedImageBase64 = null;
   matchPages = [];
-  document.getElementById('uploadZone').style.display = 'flex';
+  document.getElementById('uploadZone').style.display = '';
   document.getElementById('previewContainer').style.display = 'none';
   document.getElementById('pagesBox').style.display = 'none';
   document.getElementById('analyzeBtn').disabled = true;
@@ -2278,9 +2370,12 @@ Kurallar:
 
 // --- ANALİZ ---
 async function startAnalysis() {
-  // Backend proxy handles auth automatically
-  if (!apiConfig.gemini.active && !apiConfig.groq.active) {
-    // we use the local proxy
+  if (typeof puterAuthed === 'undefined' || !puterAuthed) {
+     if (!apiConfig.gemini.active && !apiConfig.groq.active) {
+        showToast("Yapay zekâ ile analiz edebilmek için Puter'a bağlanmanız gerekiyor!", "error");
+        openPuterInfo();
+        return;
+     }
   }
   
   const spin = document.getElementById('analyzeSpinner');
@@ -2326,41 +2421,54 @@ async function startAnalysis() {
       
       let parsed = null;
       let usedModel = '';
-      
-      // 1. Kendi Key'leri
-      if (apiConfig.gemini.active) {
-        trackLog("Gemini (Custom Key) deneniyor...");
-        parsed = await analyzeWithGemini(b64, apiConfig.gemini.key);
-        usedModel = "Gemini";
-      } else if (apiConfig.groq.active) {
-        trackLog("Groq (Custom Key) deneniyor...");
-        parsed = await analyzeWithGroq(b64, apiConfig.groq.key);
-        usedModel = "Groq";
-      } 
-      // 2. Local Backend Fallback
-      else {
+      let puterSuccess = false;
 
-        trackLog("AI Studio Backend deneniyor...");
-        t2.textContent = "AI Studio Backend ile analiz ediliyor";
-        try {
-          const resp = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: MASTER_PROMPT, imageBase64: pageObj.base64 })
-          });
-          if (!resp.ok) {
-             const errData = await resp.json();
-             throw new Error(errData.error || 'Backend hatası');
+      // 1. Puter (İlk Öncelik)
+      if (typeof puterAuthed !== 'undefined' && puterAuthed && fallbackQueue.length > 0) {
+        trackLog("Puter sırası deneniyor...");
+        for (let j = 0; j < fallbackQueue.length; j++) {
+          const mod = fallbackQueue[j];
+          t2.textContent = `${mod.lbl} (Puter) ile analiz ediliyor...`;
+          try {
+            const b64DataUrl = b64.startsWith('data:') ? b64 : `data:image/jpeg;base64,${b64}`;
+            const msgs = [
+              { role: "user", content: [
+                { type: "text", text: MASTER_PROMPT },
+                { type: "image_url", image_url: { url: b64DataUrl } }
+              ]}
+            ];
+            const resp = await safePuterCall(() => puter.ai.chat(msgs, { model: mod.id }));
+            if (resp && resp.message && resp.message.content) {
+              const raw = resp.message.content;
+              const cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();
+              parsed = JSON.parse(cleaned);
+              usedModel = mod.lbl + " (Puter)";
+              puterSuccess = true;
+              break;
+            }
+          } catch(e) {
+            console.warn(`[Puter ${mod.lbl}] hatası:`, e);
+            trackLog(`${mod.lbl} Hatası: ${e.message}`);
+            if (e.message === 'COOLDOWN') {
+              throw e;
+            }
           }
-          const data = await resp.json();
-          const raw = data.content;
-          const cleaned = raw.replace(/```json/g, '').replace(/```/g, '').trim();
-          parsed = JSON.parse(cleaned);
-          usedModel = "Gemini 2.5 Pro (Backend)";
-        } catch(e) { console.warn(e);
-          trackLog(`Hata: ${e.message}`);
         }
+      }
 
+      // 2. Puter başarısızsa (veya yoksa) Kendi Key'lerini dene
+      if (!puterSuccess) {
+        if (apiConfig.gemini.active) {
+          trackLog("Gemini (Custom Key) deneniyor...");
+          parsed = await analyzeWithGemini(b64, apiConfig.gemini.key);
+          usedModel = "Gemini";
+        } else if (apiConfig.groq.active) {
+          trackLog("Groq (Custom Key) deneniyor...");
+          parsed = await analyzeWithGroq(b64, apiConfig.groq.key);
+          usedModel = "Groq";
+        } else {
+          throw new Error("Puter modelleri başarısız oldu veya Puter bağlı değil. Özel API Key de bulunamadı.");
+        }
       }
       if (!parsed || !parsed.moves) throw new Error("Format okunamadı");
       trackLog(`Başarılı (${usedModel}): ${parsed.moves.length} hamle bulundu.`);
@@ -2452,6 +2560,12 @@ function initEditor() {
     
     // Setup click-to-move
     let selectedSquare = null;
+    
+    function clearHighlights() {
+      $('#chessboard .square-55d63').css('box-shadow', '');
+      $('#chessboard .legal-move-marker').remove();
+    }
+    
     $('#chessboard').on('click', '.square-55d63', function() {
       const square = $(this).attr('data-square');
       
@@ -2459,15 +2573,24 @@ function initEditor() {
       if (!selectedSquare) {
         // Only select if there is a piece
         const piece = boardObj.position()[square];
-        if (piece) {
+        if (piece && piece.charAt(0) === chess.turn()) {
           selectedSquare = square;
-          // Add highlight
+          clearHighlights();
           $(this).css('box-shadow', 'inset 0 0 0 4px rgba(242, 85, 90, 0.8)');
+          
+          const moves = chess.moves({ square: square, verbose: true });
+          moves.forEach(m => {
+            let markerClass = 'legal-move-marker';
+            if (m.flags.includes('c') || m.flags.includes('e') || m.flags.includes('k') || m.flags.includes('q')) {
+              markerClass += ' capture-marker';
+            }
+            $('#chessboard .square-' + m.to).append('<div class="' + markerClass + '"></div>');
+          });
         }
       } else {
         // A square was already selected.
         // Remove all highlights
-        $('#chessboard .square-55d63').css('box-shadow', '');
+        clearHighlights();
         
         const source = selectedSquare;
         const target = square;
@@ -2490,22 +2613,20 @@ function handleBoardMove(source, target) {
   let moveIdx = Math.floor(ply / 2);
   let color = (ply % 2 === 0) ? 'w' : 'b';
   
-  let tc = new Chess();
-  for(let i=0; i<moveIdx; i++) {
-    if(currentMoves[i].w) tc.move(currentMoves[i].w.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
-    if(currentMoves[i].b) tc.move(currentMoves[i].b.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
-  }
-  if(color === 'b' && currentMoves[moveIdx] && currentMoves[moveIdx].w) {
-    tc.move(currentMoves[moveIdx].w.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K'));
-  }
-  
-  // To handle promotion, just append 'q' (always promote to Queen for simplicity in this demo)
   let moveObj = { from: source, to: target };
-  let piece = tc.get(source);
+  let piece = chess.get(source);
   if (piece && piece.type === 'p' && (target.charAt(1) === '8' || target.charAt(1) === '1')) {
-    moveObj.promotion = 'q';
+    let prm = window.prompt("Terfi etmek istediğiniz taşı seçin:\n\nV (Vezir)\nK (Kale)\nF (Fil)\nA (At)", "V");
+    if (!prm) prm = 'V';
+    prm = prm.toUpperCase();
+    if (prm === 'K') moveObj.promotion = 'r';
+    else if (prm === 'F') moveObj.promotion = 'b';
+    else if (prm === 'A') moveObj.promotion = 'n';
+    else moveObj.promotion = 'q';
   }
   
+  // We must clone chess to not mess up global state if it's invalid
+  let tc = new Chess(chess.fen());
   let result = tc.move(moveObj);
   if (result) {
     let trM = result.san.replace('N','A').replace('B','F').replace('R','K').replace('Q','V').replace('K','Ş');
@@ -2574,12 +2695,12 @@ function renderTable() {
       <div class="move-num">${m.n}.</div>
       <div class="move-cell">
         <input type="text" class="move-input ${wClass}" value="${m.w}" onchange="updateMove(${idx}, 'w', this.value)"
-                onfocus="updateBoard(${idx*2})" onkeydown="handleKey(event, ${idx}, 'w')">
+                onfocus="updateBoard(${idx*2}); ${!wVal.valid && m.w ? `showSuggest(${idx}, 'w', this)` : 'closeSuggestPopup()'}" onkeydown="handleKey(event, ${idx}, 'w')">
         ${!wVal.valid && m.w ? `<button type="button" class="suggest-btn" onclick="showSuggest(${idx}, 'w', this)" tabindex="-1">?</button>` : ''}
       </div>
       <div class="move-cell">
         <input type="text" class="move-input ${bClass}" value="${m.b}" onchange="updateMove(${idx}, 'b', this.value)"
-                onfocus="updateBoard(${idx*2 + 1})" onkeydown="handleKey(event, ${idx}, 'b')">
+                onfocus="updateBoard(${idx*2 + 1}); ${!bVal.valid && m.b ? `showSuggest(${idx}, 'b', this)` : 'closeSuggestPopup()'}" onkeydown="handleKey(event, ${idx}, 'b')">
         ${!bVal.valid && m.b ? `<button type="button" class="suggest-btn" onclick="showSuggest(${idx}, 'b', this)" tabindex="-1">?</button>` : ''}
       </div>
       <button type="button" class="move-del-btn" onclick="deleteMove(${idx})" tabindex="-1">
@@ -2657,23 +2778,65 @@ function updateBoard(targetPly) {
   chess.reset();
   let curr = 0;
   
+  let errIdx = -1;
+  let errCol = '';
+  let errVal = '';
+
   for (let i = 0; i < currentMoves.length; i++) {
     if (curr >= targetPly) break;
     if (currentMoves[i].w) {
       let e = currentMoves[i].w.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K');
-      if(chess.move(e)) curr++; else break;
+      if(chess.move(e)) {
+         curr++;
+      } else {
+         errIdx = i; errCol = 'w'; errVal = currentMoves[i].w;
+         break;
+      }
     }
     
     if (curr >= targetPly) break;
     if (currentMoves[i].b) {
       let e = currentMoves[i].b.replace(/A/g,'N').replace(/F/g,'B').replace(/K/g,'R').replace(/V/g,'Q').replace(/Ş/g,'K');
-      if(chess.move(e)) curr++; else break;
+      if(chess.move(e)) {
+         curr++;
+      } else {
+         errIdx = i; errCol = 'b'; errVal = currentMoves[i].b;
+         break;
+      }
     }
   }
+
+  // Auto-suggest logic if we hit an error and we are at the targetPly
+  if (errIdx !== -1 && curr === targetPly - (targetPly > curr ? targetPly - curr : 0)) {
+     // We reached the error!
+     showSuggest(errIdx, errCol, null);
+  } else {
+     closeSuggestPopup();
+  }
+
   
   boardPly = curr;
   boardObj.position(chess.fen(), true); // Animasyonlu geçiş
   document.getElementById('plyLabel').textContent = `${boardPly} / ${maxPly}`;
+  
+  // Highlight King if in check
+  setTimeout(() => {
+    $('#chessboard .square-55d63').removeClass('in-check');
+    if (chess.in_check()) {
+      const turn = chess.turn();
+      const boardArr = chess.board();
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = boardArr[r][c];
+          if (piece && piece.type === 'k' && piece.color === turn) {
+            const files = ['a','b','c','d','e','f','g','h'];
+            const square = files[c] + (8 - r);
+            $('#chessboard .square-' + square).addClass('in-check');
+          }
+        }
+      }
+    }
+  }, 300); // Wait for animation to finish
 }
 function goPly(ply) { updateBoard(ply); }
 
@@ -2695,8 +2858,9 @@ function showSuggest(idx, color, btnEl) {
   const moves = tc.moves();
   moves.forEach(m => {
     let tM = m.replace('N','A').replace('B','F').replace('R','K').replace('Q','V').replace('K','Ş');
-    let c = document.createElement('div');
-    c.className = 'suggest-item';
+    let c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'suggest-btn';
     c.textContent = tM;
     c.onclick = () => {
       updateMove(idx, color, tM);
@@ -2841,7 +3005,7 @@ function confirmMoves() {
   moveStr += res;
   
   out.textContent = pgn + moveStr.trim();
-  document.getElementById('totalMovesInfo').textContent = `Toplam ${validMoveCount} yarım hamle (ply) analiz edildi.`;
+  document.getElementById('totalMovesInfo').textContent = `Toplam ${validMoveCount} hamle analiz edildi.`;
   
   saveToHistory({
     id: Date.now().toString(),
@@ -2983,18 +3147,38 @@ function applyHistoryFilters() {
       
       let badgeColor = 'var(--text-dim)';
       let badgeTxt = e.result;
-      if (e.result === '1-0') { badgeColor = '#10b981'; badgeTxt = 'Beyaz K.'; }
-      else if (e.result === '0-1') { badgeColor = '#ef4444'; badgeTxt = 'Siyah K.'; }
-      else if (e.result === '1/2-1/2') { badgeColor = '#f59e0b'; badgeTxt = 'Berabere'; }
+      let badgeIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>';
+      
+      if (e.result === '1-0') { 
+        badgeColor = '#10b981'; 
+        badgeTxt = 'Beyaz K.'; 
+        badgeIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+      }
+      else if (e.result === '0-1') { 
+        badgeColor = '#ef4444'; 
+        badgeTxt = 'Siyah K.'; 
+        badgeIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+      }
+      else if (e.result === '1/2-1/2') { 
+        badgeColor = '#f59e0b'; 
+        badgeTxt = 'Berabere'; 
+        badgeIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><path d="M17 10h3a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-3"/><path d="M7 22V2"/><path d="M17 22V2"/><path d="M7 10H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h3"/></svg>';
+      }
       
       el.innerHTML = `
         <div class="hc-img"><img src="${e.photo || ''}" alt="Thumb"></div>
         <div class="hc-content">
           <div class="hc-title">${e.white !== '?' ? e.white : 'Oyuncu 1'} <span>vs</span> ${e.black !== '?' ? e.black : 'Oyuncu 2'}</div>
-          <div class="hc-sub">🏆 ${e.event} • 📅 ${d}</div>
+          <div class="hc-sub">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:2px;vertical-align:-2px"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> ${e.event} &nbsp;&bull;&nbsp; 
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:2px;vertical-align:-2px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${d}
+          </div>
           <div class="hc-foot">
-            <span class="hc-moves">♟️ ${e.moves} hamle</span>
-            <span class="hc-res" style="color:${badgeColor}">${badgeTxt}</span>
+            <span class="hc-moves">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"><path d="M12 20h0c-1.66 0-3-1.34-3-3v-2c0-1.66 1.34-3 3-3h0c1.66 0 3 1.34 3 3v2c0 1.66-1.34 3-3 3z"/><path d="M12 12V8"/><circle cx="12" cy="5" r="3"/><path d="M9 20h6"/></svg>
+              ${e.moves} hamle
+            </span>
+            <span class="hc-res" style="color:${badgeColor}">${badgeIcon}${badgeTxt}</span>
           </div>
         </div>
       `;
@@ -3062,21 +3246,23 @@ async function copyCurrentHistoryPNG() {
   }
 }
 function deleteCurrentHistoryEntry() {
-  if (!confirm('Bu analizi silmek istediğinize emin misiniz?')) return;
-  let h = getHistory();
+  appConfirm('Bu analizi silmek istediğinize emin misiniz?', () => {
+    let h = getHistory();
   h = h.filter(e => e.id !== currHistoryId);
   localStorage.setItem('chess_ocr_history', JSON.stringify(h));
   updateHistoryBadge();
   closeHistoryDetail();
   loadHistoryList();
-  showToast('Kayıt silindi','success');
+    showToast('Kayıt silindi','success');
+  });
 }
 function clearAllHistory() {
-  if (!confirm('Tüm geçmişi silmek istediğinize emin misiniz? Geri alınamaz!')) return;
-  localStorage.removeItem('chess_ocr_history');
+  appConfirm('Tüm geçmişi silmek istediğinize emin misiniz? Geri alınamaz!', () => {
+    localStorage.removeItem('chess_ocr_history');
   updateHistoryBadge();
   loadHistoryList();
-  showToast('Tüm geçmiş temizlendi','success');
+    showToast('Tüm geçmiş temizlendi','success');
+  });
 }
 
 function editCurrentHistoryEntry() {
@@ -3194,6 +3380,7 @@ function openLightbox(src) {
   lb.classList.add('show');
 }
 function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
+
 
 </script>
 </body>
