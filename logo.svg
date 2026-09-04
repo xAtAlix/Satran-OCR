@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Arka plan koyu gölge ve degrade -->
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#242226"/>
+      <stop offset="60%" stop-color="#151417"/>
+      <stop offset="100%" stop-color="#0d0c0e"/>
+    </radialGradient>
+
+    <!-- At gövdesi için altın/kehribar metalik degrade -->
+    <linearGradient id="knightGrad" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#fce3c0"/>
+      <stop offset="25%" stop-color="#e2ab70"/>
+      <stop offset="65%" stop-color="#be7e3c"/>
+      <stop offset="100%" stop-color="#844d1d"/>
+    </linearGradient>
+
+    <!-- Tarama vizörü ve ışık degrade -->
+    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#38bdf8" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="80%" stop-color="#38bdf8" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Derin gölge -->
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Arka Plan Katmanı (Android Maskable Safe Zone'a Tam Uyumlu) -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+
+  <!-- Dış Çerçeve ve Güvenli Alan Kılavuz Halkası -->
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="rgba(212, 163, 115, 0.12)" stroke-width="2"/>
+
+  <!-- OCR / Vizör Köşe Göstergeleri (Optik Tarayıcı Hissi) -->
+  <g stroke="#d4a373" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85">
+    <!-- Sol Üst -->
+    <path d="M 68 116 L 68 76 A 8 8 0 0 1 76 68 L 116 68"/>
+    <!-- Sağ Üst -->
+    <path d="M 396 68 L 436 68 A 8 8 0 0 1 444 76 L 444 116"/>
+    <!-- Sol Alt -->
+    <path d="M 68 396 L 68 436 A 8 8 0 0 0 76 444 L 116 444"/>
+    <!-- Sağ Alt -->
+    <path d="M 396 444 L 436 444 A 8 8 0 0 0 444 436 L 444 396"/>
+  </g>
+
+  <!-- Arka Plan Satranç Izgara / Matris Deseni -->
+  <g stroke="rgba(255,255,255,0.035)" stroke-width="1.5">
+    <line x1="128" y1="64" x2="128" y2="448"/>
+    <line x1="192" y1="64" x2="192" y2="448"/>
+    <line x1="256" y1="64" x2="256" y2="448"/>
+    <line x1="320" y1="64" x2="320" y2="448"/>
+    <line x1="384" y1="64" x2="384" y2="448"/>
+
+    <line x1="64" y1="128" x2="448" y2="128"/>
+    <line x1="64" y1="192" x2="448" y2="192"/>
+    <line x1="64" y1="256" x2="448" y2="256"/>
+    <line x1="64" y1="320" x2="448" y2="320"/>
+    <line x1="64" y1="384" x2="448" y2="384"/>
+  </g>
+
+  <!-- Satranç Atı Alt Taban Destek Plakası -->
+  <path d="M 136 408 C 136 394 150 384 168 384 L 344 384 C 362 384 376 394 376 408 C 376 414 366 418 350 418 L 162 418 C 146 418 136 414 136 408 Z" 
+        fill="#8a5323" opacity="0.65" filter="url(#dropShadow)"/>
+  <rect x="156" y="380" width="200" height="14" rx="7" fill="url(#knightGrad)" opacity="0.9"/>
+
+  <!-- Ana Geometrik Satranç Atı (Knight) Vektörü -->
+  <g filter="url(#dropShadow)">
+    <path d="M 172 380 
+             C 172 360 186 342 206 332 
+             C 192 316 182 284 178 258 
+             C 174 232 168 218 152 206 
+             C 144 200 148 190 158 188 
+             C 178 184 206 186 226 200 
+             C 224 180 226 156 238 128 
+             C 246 110 258 98 274 88 
+             C 280 84 288 88 286 96 
+             C 282 110 280 126 286 136 
+             C 300 114 322 102 342 98 
+             C 350 96 354 104 350 112 
+             C 338 134 332 160 334 186 
+             C 348 178 364 174 374 180 
+             C 382 184 380 196 372 202 
+             C 358 212 344 216 338 226 
+             C 352 278 360 334 340 380 
+             Z" 
+          fill="url(#knightGrad)"/>
+
+    <!-- Atın Yele ve İç Kontur Detayı (Işık/Faset) -->
+    <path d="M 276 96 
+             C 272 118 274 140 286 154 
+             C 292 160 288 172 278 172 
+             C 260 172 242 162 236 142 
+             C 230 156 228 178 230 196 
+             C 232 210 218 222 204 218 
+             C 190 214 182 204 176 198 
+             C 186 220 192 246 196 268 
+             C 202 302 218 334 238 354 
+             C 222 358 206 364 196 376 
+             L 316 376 
+             C 334 334 326 284 316 238 
+             C 310 212 318 190 328 170 
+             C 318 178 308 190 300 206 
+             C 294 218 278 218 274 204 
+             C 268 184 270 158 276 136 
+             Z" 
+          fill="#522b0c" opacity="0.35"/>
+
+    <!-- Atın Göz Oyuntusu (Modern Minimalist Kesik) -->
+    <polygon points="238,168 262,176 244,186" fill="#1b120a" opacity="0.85"/>
+    <circle cx="248" cy="176" r="3" fill="#ffffff" opacity="0.8"/>
+
+    <!-- Burun Kıvrımı Vurgusu -->
+    <path d="M 166 202 C 172 208 182 210 190 208" stroke="#5a310f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- AI / OCR Lazer Tarama Işını (Scan Beam) -->
+  <g filter="url(#glow)">
+    <!-- Işık Çizgisi -->
+    <rect x="56" y="244" width="400" height="5" rx="2.5" fill="url(#scanGrad)"/>
+    <!-- Merkez Işık Yoğunluğu -->
+    <ellipse cx="256" cy="246" rx="80" ry="10" fill="#38bdf8" opacity="0.25"/>
+    <ellipse cx="256" cy="246" rx="40" ry="4" fill="#ffffff" opacity="0.75"/>
+  </g>
+
+  <!-- Optik Tarama Metiği ve Veri Noktaları -->
+  <g fill="#38bdf8" opacity="0.85">
+    <circle cx="120" cy="246" r="3"/>
+    <circle cx="392" cy="246" r="3"/>
+    <circle cx="204" cy="246" r="2"/>
+    <circle cx="308" cy="246" r="2"/>
+  </g>
+
+  <!-- Alt Rozet Yazısı: OCR -->
+  <g transform="translate(256, 442)">
+    <rect x="-48" y="-14" width="96" height="24" rx="12" fill="#1b191e" stroke="#d4a373" stroke-width="1.5"/>
+    <text x="0" y="3" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="900" fill="#d4a373" letter-spacing="3">OCR</text>
+  </g>
+</svg>

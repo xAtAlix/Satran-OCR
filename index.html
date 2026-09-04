@@ -13,9 +13,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Satranç OCR">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
@@ -5855,6 +5856,45 @@ if ('serviceWorker' in navigator) {
       });
   });
 }
+
+// 1-Tık PWA İkon Dışa Aktarıcı (SVG -> icon-192.png ve icon-512.png)
+window.exportPwaIcons = function() {
+  const sizes = [
+    { name: 'icon-512.png', size: 512 },
+    { name: 'icon-192.png', size: 192 }
+  ];
+
+  fetch('logo.svg')
+    .then(res => res.text())
+    .then(svgText => {
+      const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+
+      img.onload = () => {
+        sizes.forEach(({ name, size }) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          
+          canvas.toBlob((pngBlob) => {
+            const a = document.createElement('a');
+            a.download = name;
+            a.href = URL.createObjectURL(pngBlob);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }, 'image/png');
+        });
+        URL.revokeObjectURL(url);
+        console.log('PWA Launcher simgeleri (icon-192.png ve icon-512.png) başarıyla indirildi.');
+      };
+      img.src = url;
+    })
+    .catch(err => console.error('Logo yüklenemedi:', err));
+};
 
 </script>
 </body>
