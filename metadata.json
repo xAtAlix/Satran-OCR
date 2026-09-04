@@ -1,6 +1,6 @@
 {
-  "name": "Puter App",
-  "description": "Puter.js integration app.",
-  "requestFramePermissions": [],
+  "name": "Satranç OCR",
+  "description": "Satranç notasyon kağıtları ve tahta fotoğraflarından hamle, FEN ve PGN çıkarımı sağlayan yapay zekâ ve bilgisayarlı görü analiz aracı.",
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
