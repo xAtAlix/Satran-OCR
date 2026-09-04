@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Satranç OCR - Notasyon ve Tahta Analizi</title>
+<title>Satranç OCR</title>
 <meta name="description" content="Satranç notasyon kağıtları ve tahta fotoğraflarından hamle, FEN ve PGN çıkarımı sağlayan yapay zekâ ve bilgisayarlı görü analiz aracı.">
-<meta property="og:title" content="Satranç OCR - Notasyon ve Tahta Analizi">
+<meta property="og:title" content="Satranç OCR">
 <meta property="og:description" content="Satranç notasyon kağıtları ve tahta fotoğraflarından hamle, FEN ve PGN çıkarımı sağlayan yapay zekâ ve bilgisayarlı görü analiz aracı.">
 <meta name="theme-color" content="#121212">
 <meta name="color-scheme" content="dark light">
@@ -13,7 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Satranç OCR">
-<link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
@@ -5841,6 +5843,18 @@ function openLightbox(src) {
 }
 function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
 
+// --- SERVICE WORKER REGISTRATION (PWA & PWABUILDER COMPLIANCE) ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((registration) => {
+        console.log('Service Worker başarıyla kaydedildi. Kapsam (Scope):', registration.scope);
+      })
+      .catch((error) => {
+        console.error('Service Worker kaydı başarısız oldu:', error);
+      });
+  });
+}
 
 </script>
 </body>
