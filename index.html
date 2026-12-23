@@ -449,7 +449,7 @@ border:1px solid var(--border);transition:all .3s
 .qbox{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:13px;margin-bottom:11px;box-shadow:var(--shadow-sm)}
 .qbox-head{display:flex;justify-content:space-between;align-items:center;font-size:.86rem;font-weight:800;margin-bottom:10px;gap:8px}
 .qcount{font-size:.66rem;font-weight:700;color:var(--accent);background:var(--accent-glow);padding:3px 10px;border-radius:99px;white-space:nowrap}
-.queue-list{display:flex;flex-direction:column;gap:6px}
+.queue-list{display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain;touch-action:pan-y}
 .qhint{font-size:.68rem;color:var(--text-secondary);text-align:center;margin-top:8px}
 .qtest{
   width:100%;justify-content:center;margin-top:9px;
@@ -515,7 +515,7 @@ border:1px solid var(--border);transition:all .3s
 .brand-tab.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
 .brand-tab svg{width:20px;height:20px;display:block;object-fit:contain;flex-shrink:0}
 
-.catalog-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.catalog-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 
 /* Model Ekle Modalı — Sol Sütun Ekleme Butonu */
 .qitem-catalog{
@@ -549,7 +549,11 @@ border:1px solid var(--border);transition:all .3s
 
 /* Mobil */
 @media(max-width:520px){
-  #puterModal .modal-content{padding:14px;border-radius:12px;max-height:92vh}
+  #puterModal .modal-content{
+    padding:15px 13px;border-radius:16px;
+    max-width:100%;
+    max-height:100%;
+  }
   .qbox{padding:10px}
   .qbtn{width:34px;height:34px;font-size:.8rem}
   .cadd{width:36px;height:36px}
@@ -557,7 +561,7 @@ border:1px solid var(--border);transition:all .3s
   .cname{font-size:.85rem}
   .brand-tab{padding:9px 10px;font-size:.82rem}
   .qrow .btn-sm{padding:9px 8px;font-size:.76rem}
-  .catalog-list{max-height:44vh}
+  .catalog-list{max-height:46dvh}
 }
 .bad-move{display:inline-block;padding:1px 7px;border-radius:4px;background:rgba(232,80,64,.2);color:var(--error);font-family:'Courier New',monospace;font-weight:700;border:1px solid rgba(232,80,64,.45)}
 .fix-chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
@@ -668,22 +672,35 @@ background:var(--accent-grad);border-radius:var(--radius) var(--radius) 0 0
 .output-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:16px 0}
 
 /* ===== MODAL ===== */
+html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:none!important}
+body.modal-open{position:fixed;left:0;right:0;width:100%;touch-action:none}
 .modal{
 display:none;position:fixed;inset:0;background:var(--modal-bg);z-index:200;
-align-items:center;justify-content:center;padding:16px;
+align-items:center;justify-content:center;
+padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+overflow:hidden;overscroll-behavior:contain;touch-action:none;
 backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
 }
 .modal.show{display:flex;animation:fadeIn .22s ease}
-.raw-pgn-modal { display:none; position:fixed; inset:0; background:var(--modal-bg); z-index:200; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(8px); }
+.raw-pgn-modal{
+display:none;position:fixed;inset:0;background:var(--modal-bg);z-index:200;
+align-items:center;justify-content:center;
+padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+overflow:hidden;overscroll-behavior:contain;touch-action:none;
+backdrop-filter:blur(8px)
+}
 .raw-pgn-modal.show { display:flex; animation:fadeIn .2s ease; }
 .raw-pgn-textarea { width:100%; height:200px; padding:12px; border-radius:12px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-primary); font-family:monospace; resize:none; margin-bottom:12px; }
 
 .modal-content{
 background:var(--bg-elevated);border:1px solid var(--border);border-radius:22px;
-padding:20px;max-width:490px;width:100%;max-height:86vh;max-height:86dvh;
-overflow-y:auto;box-shadow:var(--shadow-lg);
+padding:20px;max-width:520px;width:100%;
+max-height:100%;min-height:0;
+overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+box-shadow:var(--shadow-lg);
 animation:modalIn .38s cubic-bezier(.22,1,.36,1)
 }
+#puterModal .modal-content{max-width:540px}
 @keyframes modalIn{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
 .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
 .modal-header h2{font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
@@ -1252,7 +1269,12 @@ border-radius:22px 22px 16px 16px
 
 
 .suggest-popup{min-width:186px;max-width:calc(100vw - 46px)}
-.modal-content{padding:17px;border-radius:20px;max-height:90dvh}
+.modal,.raw-pgn-modal{padding:calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px))}
+.modal-content{
+padding:16px 14px;border-radius:18px;
+max-width:100%;
+max-height:100%
+}
 .notation-guide{font-size:.71rem;gap:3px 9px;padding:9px 11px}
 .pgn-output{font-size:.79rem;padding:14px}
 .crop-container{padding:10px}
@@ -3142,6 +3164,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('cameraInput').addEventListener('change', e => handleFile(e.target.files[0]));
   document.getElementById('pageInput').addEventListener('change', e => handlePageFile(e.target.files[0]));
 
+  initModalScrollLock();
+
   setTimeout(() => {
     if (!localStorage.getItem('tour_seen')) {
       openTour();
@@ -3149,6 +3173,48 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, 1000);
 });
+
+// --- MODAL ARKA PLAN KAYDIRMA KİLİDİ ---
+let modalScrollLockActive = false;
+let modalScrollLockY = 0;
+
+function syncModalScrollLock() {
+  const hasOpenOverlay = !!document.querySelector(
+    '.modal.show, .raw-pgn-modal.show, #lightbox.show, #cropModal[style*="flex"], #unsavedExitModal[style*="flex"], #promotionModal[style*="flex"], #confirmModal.show'
+  );
+  if (hasOpenOverlay && !modalScrollLockActive) {
+    modalScrollLockActive = true;
+    modalScrollLockY = window.scrollY || document.documentElement.scrollTop || 0;
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+    document.body.style.top = (-modalScrollLockY) + 'px';
+  } else if (!hasOpenOverlay && modalScrollLockActive) {
+    modalScrollLockActive = false;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    document.body.style.top = '';
+    window.scrollTo(0, modalScrollLockY);
+  }
+}
+
+function initModalScrollLock() {
+  const targets = document.querySelectorAll('.modal, .raw-pgn-modal, #lightbox, #cropModal, #unsavedExitModal, #promotionModal');
+  if (typeof MutationObserver !== 'undefined') {
+    const obs = new MutationObserver(() => syncModalScrollLock());
+    targets.forEach(el => obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+  }
+  targets.forEach(el => {
+    if (el.classList.contains('modal') || el.classList.contains('raw-pgn-modal')) {
+      el.addEventListener('touchmove', (e) => {
+        if (e.target === el) e.preventDefault();
+      }, { passive: false });
+      el.addEventListener('wheel', (e) => {
+        if (e.target === el) e.preventDefault();
+      }, { passive: false });
+    }
+  });
+  syncModalScrollLock();
+}
 
 // --- TEMA ---
 function applyTheme(theme) {
@@ -3180,26 +3246,132 @@ function toggleTheme() {
 }
 
 // --- PUTER BAĞLANTISI ---
+const DEFAULT_CONNECT_BTN_HTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> puter.com ile Bağlan';
+let externalPuterAuthAbort = null;
+
+function isAndroidAppEnv() {
+  return !!(window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function');
+}
+
+function generateSessionUuid() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+function cancelExternalPuterSignIn() {
+  if (externalPuterAuthAbort) {
+    externalPuterAuthAbort.abort();
+    externalPuterAuthAbort = null;
+  }
+}
+
+async function signInPuterViaExternalBrowser() {
+  if (externalPuterAuthAbort) {
+    cancelExternalPuterSignIn();
+    showToast('Tarayıcı giriş beklentisi iptal edildi.', 'info');
+    return { canceled: true };
+  }
+
+  const sessionId = generateSessionUuid();
+  const guiOrigin = (typeof puter !== 'undefined' && puter.defaultGUIOrigin) || 'https://puter.com';
+  const apiOrigin = (typeof puter !== 'undefined' && puter.defaultAPIOrigin) || 'https://api.puter.com';
+  const signInUrl = `${guiOrigin}/action/sign-in?embedded_in_popup=true&msg_id=${encodeURIComponent(sessionId)}&cross_origin_isolated=true&signin_session=${encodeURIComponent(sessionId)}`;
+
+  const connectBtn = document.getElementById('connectBtn');
+  if (connectBtn) {
+    connectBtn.textContent = 'Tarayıcıda giriş bekleniyor… (İptal)';
+  }
+
+  const controller = new AbortController();
+  externalPuterAuthAbort = controller;
+  let wakeResolve = null;
+  const wake = () => { if (wakeResolve) { const r = wakeResolve; wakeResolve = null; r(); } };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+
+  window.AndroidBridge.openExternalUrl(signInUrl);
+  showToast('Varsayılan tarayıcı açıldı. Girişi tamamladıktan sonra uygulamaya dönün.', 'info');
+
+  const deadline = Date.now() + 5 * 60 * 1000;
+  try {
+    while (!controller.signal.aborted && Date.now() < deadline) {
+      try {
+        const res = await fetch(`${apiOrigin}/login/wait`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session: sessionId }),
+          signal: controller.signal
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.auth_token) {
+            if (typeof puter !== 'undefined' && typeof puter.setAuthToken === 'function') {
+              puter.setAuthToken(data.auth_token);
+            }
+            return { success: true, token: data.auth_token };
+          }
+        }
+      } catch (pollErr) {
+        if (controller.signal.aborted) break;
+      }
+      await new Promise((resolve) => {
+        const t = setTimeout(() => { if (wakeResolve === finish) wakeResolve = null; resolve(); }, 1000);
+        const finish = () => { clearTimeout(t); resolve(); };
+        wakeResolve = finish;
+      });
+    }
+    if (controller.signal.aborted) return { canceled: true };
+    throw new Error('Giriş süresi doldu (5 dk). Tekrar deneyin.');
+  } finally {
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('focus', wake);
+    if (externalPuterAuthAbort === controller) {
+      externalPuterAuthAbort = null;
+    }
+    if (connectBtn) {
+      connectBtn.innerHTML = DEFAULT_CONNECT_BTN_HTML;
+    }
+  }
+}
+
 function openPuterInfo() {
   renderQueueList();
   renderAddCatalog();
   updateLiveCatalogStatusText();
   document.getElementById('puterModal').classList.add('show');
+  syncModalScrollLock();
   checkPuterStatus();
   const meta = getAutoSyncMeta();
   if (!meta.lastSync || (Date.now() - meta.lastSync) > 30 * 60 * 1000) {
     syncLivePuterModels({ silent: true, reason: 'modal' });
   }
 }
-function closePuterInfo() { document.getElementById('puterModal').classList.remove('show'); }
+function closePuterInfo() {
+  document.getElementById('puterModal').classList.remove('show');
+  syncModalScrollLock();
+}
 async function connectPuter() {
   if (typeof puter === "undefined") { showToast("Puter objesi bulunamadı (script yüklenemedi)", "error"); return; }
   try {
-    await puter.auth.signIn();
+    if (isAndroidAppEnv()) {
+      const authRes = await signInPuterViaExternalBrowser();
+      if (!authRes || authRes.canceled || !authRes.success) return;
+    } else {
+      await puter.auth.signIn();
+    }
     puterAuthed = true;
     localStorage.setItem('puter_authed', 'true');
-    document.getElementById('puterBtn').classList.remove('off');
-    document.getElementById('puterBtn').classList.add('on');
+    const pb = document.getElementById('puterBtn');
+    if (pb) {
+      pb.classList.remove('off');
+      pb.classList.add('on');
+    }
     checkPuterStatus();
     syncLivePuterModels({ force: true, silent: true, reason: 'signin' });
     showToast('Puter ile başarıyla bağlanıldı', 'success');
@@ -3211,6 +3383,7 @@ async function connectPuter() {
   }
 }
 function disconnectPuter() {
+  cancelExternalPuterSignIn();
   try {
     if (typeof puter !== 'undefined' && puter.auth && typeof puter.auth.signOut === 'function') {
       puter.auth.signOut();
@@ -3231,7 +3404,13 @@ function resetPuterCooldown() {
   renderQueueList();
   showToast('Tüm bekleme ve model kilitleri sıfırlandı.', 'success');
 }
-function openPuterSite() { window.open('https://puter.com', '_blank'); }
+function openPuterSite() {
+  if (isAndroidAppEnv()) {
+    window.AndroidBridge.openExternalUrl('https://puter.com');
+  } else {
+    window.open('https://puter.com', '_blank');
+  }
+}
 
 // --- MODEL SIRASI YÖNETİMİ ---
 function queueRemove(idx) {
@@ -4113,7 +4292,14 @@ async function testQueueNow() {
   if (!isSignedIn) {
     showToast('Modelleri test etmek için lütfen Puter ile giriş yapın...', 'info');
     try {
-      if (puter.auth && typeof puter.auth.signIn === 'function') {
+      if (isAndroidAppEnv()) {
+        const authRes = await signInPuterViaExternalBrowser();
+        if (!authRes || authRes.canceled || !authRes.success) {
+          checkPuterStatus();
+          return;
+        }
+        isSignedIn = true;
+      } else if (puter.auth && typeof puter.auth.signIn === 'function') {
         await puter.auth.signIn();
         isSignedIn = puter.auth.isSignedIn();
       }

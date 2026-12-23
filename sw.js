@@ -1,5 +1,5 @@
 // satranc-ocr Service Worker
-const CACHE_NAME = 'satranc-ocr-v2';
+const CACHE_NAME = 'satranc-ocr-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
