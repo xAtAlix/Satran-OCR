@@ -1,10 +1,14 @@
 // satranc-ocr Service Worker
-const CACHE_NAME = 'satranc-ocr-v1';
+const CACHE_NAME = 'satranc-ocr-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './logo.svg',
+  './favicon.ico',
+  './favicon-48.png',
+  './app-icon-192.png',
+  './app-icon-512.png',
   './icon-192.png',
   './icon-512.png'
 ];
